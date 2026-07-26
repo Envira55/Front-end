@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, shrink-to-fit=no">
+  <title>ENVIRA DIAGNOSTIC CENTRE | Diagnostics & Reports</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: #f0f9fc;
+      color: #1e3b4f;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    :root {
+      --primary: #0b4f6c;
+      --teal: #0f7b8a;
+      --teal-bright: #13a3b3;
+      --white: #ffffff;
+      --light-blue: #e1f2f7;
+      --border: #cbe5f0;
+    }
+    .navbar {
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,90,110,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 12px 0;
+    }
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--teal-bright); }
+    .btn {
+      background: var(--teal);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .btn:hover { background: #0c6b78; }
+    .section-title {
+      font-size: 1.9rem;
+      font-weight: 650;
+      color: var(--primary);
+      margin: 32px 0 20px;
+    }
+    .services-grid, .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px;
+      margin: 24px 0;
+    }
+    .service-card, .price-card {
+      background: white;
+      padding: 24px;
+      border-radius: 20px;
+      box-shadow: 0 8px 18px rgba(0,100,120,0.08);
+    }
+    .price-card { border-left: 5px solid var(--teal); }
+    .dual-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin: 30px 0;
+    }
+    @media (max-width: 768px) { .dual-panel { grid-template-columns: 1fr; } }
+    .patient-panel, .admin-dashboard {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 12px 28px rgba(0,112,128,0.08);
+    }
+    .admin-dashboard { border: 2px solid var(--teal-bright); }
+    input, textarea, select {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      font-size: 1rem;
+      width: 100%;
+      margin: 8px 0;
+    }
+    .report-status-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: #e0f2e9;
+      font-weight: 600;
+    }
+    footer { text-align: center; padding: 24px; color: #2c5a6e; }
+
+    /* Floating Chatbot */
+    .chat-float-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--teal-bright);
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 8px 20px rgba(10,120,130,0.4);
+      cursor: pointer;
+      z-index: 2000;
+      transition: 0.2s;
+      border: none;
+    }
+    .chat-float-btn:hover { background: #0e8b9a; }
+    .chat-popup {
+      position: fixed;
+      bottom: 100px;
+      right: 24px;
+      width: 340px;
+      max-width: 90vw;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 15px 35px rgba(0,70,80,0.25);
+      z-index: 2001;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-popup.active { display: flex; }
+    .chat-header {
+      background: var(--teal);
+      color: white;
+      padding: 14px 18px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-body {
+      height: 260px;
+      overflow-y: auto;
+      padding: 14px;
+      background: #f6fbfd;
+    }
+    .chat-input-area {
+      display: flex;
+      border-top: 1px solid var(--border);
+      padding: 10px;
+    }
+    .msg-bubble {
+      background: #dcf2f7;
+      padding: 10px 16px;
+      border-radius: 20px;
+      margin: 6px 0;
+      max-width: 85%;
+    }
+    .user-msg { display: flex; justify-content: flex-end; }
+    .user-msg .msg-bubble { background: var(--teal); color: white; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <div class="logo"><i class="fas fa-microscope"></i> ENVIRA DIAGNOSTIC</div>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#services">Services</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#patient">Report</a>
+        <a href="#admin">Admin</a>
+        <span><i class="fas fa-phone-alt"></i> 9278484337</span>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section id="home" style="background:linear-gradient(105deg, #fff 0%, #e3f4fa 100%); padding:40px 0;">
+      <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+        <div><h1 style="color:var(--primary);">Precision Diagnostics</h1><p>Mall road near Tomar Cold Storage, Atrauli (Hardoi) 241204</p></div>
+        <i class="fas fa-stethoscope" style="font-size:6rem; color:var(--teal-bright); opacity:0.6;"></i>
+      </div>
+    </section>
+
+    <div class="container" id="services">
+      <h2 class="section-title"><i class="fas fa-flask"></i> Services</h2>
+      <div class="services-grid">
+        <div class="service-card"><i class="fas fa-vial"></i><h3>Pathology</h3></div>
+        <div class="service-card"><i class="fas fa-heartbeat"></i><h3>ECG</h3></div>
+        <div class="service-card"><i class="fas fa-x-ray"></i><h3>Radiology</h3></div>
+        <div class="service-card"><i class="fas fa-dna"></i><h3>Biopsy</h3></div>
+      </div>
+    </div>
+
+    <div class="container" id="pricing">
+      <h2 class="section-title"><i class="fas fa-rupee-sign"></i> Test Rates</h2>
+      <div class="pricing-grid" id="dynamicPricingGrid"></div>
+    </div>
+
+    <div class="container" id="patient">
+      <h2 class="section-title"><i class="fas fa-user-check"></i> Patient Report</h2>
+      <div class="patient-panel">
+        <input type="text" id="patientIdInput" placeholder="Patient ID (ENV001)">
+        <input type="text" id="patientNameInput" placeholder="Full Name">
+        <button class="btn" id="searchReportBtn"><i class="fas fa-search"></i> Check Report</button>
+        <div id="reportDisplay" style="margin-top:16px; display:none; background:#e7f4f8; padding:16px; border-radius:18px;">
+          <div id="reportContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" id="admin">
+      <h2 class="section-title"><i class="fas fa-lock"></i> Admin Control</h2>
+      <div id="adminLoginArea" style="background:white; padding:24px; border-radius:20px;">
+        <input type="password" id="adminKeyInput" placeholder="Admin Key (envira123)">
+        <button class="btn" id="adminLoginBtn"><i class="fas fa-sign-in-alt"></i> Access Admin</button>
+      </div>
+      <div id="adminDashboard" style="display:none;" class="admin-dashboard">
+        <h3><i class="fas fa-tools"></i> Admin Dashboard</h3>
+        <h4>📋 Edit Test Prices</h4>
+        <div id="editTestList"></div>
+        <h4 style="margin-top:20px;">📤 Upload / Update Patient Report</h4>
+        <input type="text" id="adminPatientId" placeholder="Patient ID">
+        <input type="text" id="adminPatientName" placeholder="Patient Name">
+        <textarea id="adminReportData" placeholder="Report details"></textarea>
+        <div style="display:flex; gap:12px;">
+          <select id="adminReportStatus"><option value="Pending">Pending</option><option value="Ready">Ready</option></select>
+          <select id="adminPaymentStatus"><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option></select>
+        </div>
+        <button class="btn" id="uploadReportAdminBtn"><i class="fas fa-upload"></i> Save Report</button>
+        <h4 style="margin-top:20px;">➕ Add New Test</h4>
+        <div style="display:flex; gap:8px;"><input type="text" id="newTestName" placeholder="Test name"><input type="number" id="newTestPrice" placeholder="Price"></div>
+        <button class="btn" id="addTestAdminBtn"><i class="fas fa-plus"></i> Add to Menu</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2025 ENVIRA DIAGNOSTIC CENTRE | 📞 9278484337, 8381983437</footer>
+
+  <!-- Floating Chatbot corner -->
+  <button class="chat-float-btn" id="chatToggleBtn"><i class="fas fa-robot"></i></button>
+  <div class="chat-popup" id="chatPopup">
+    <div class="chat-header">
+      <span>🤖 Envira AI Assistant</span>
+      <i class="fas fa-times" id="closeChatBtn" style="cursor:pointer;"></i>
+    </div>
+    <div class="chat-body" id="chatMessagesPopup">
+      <div class="msg-bubble">👋 Hello! Ask me about tests or reports.</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="popupChatInput" placeholder="Type message..." style="flex:1; border-radius:30px;">
+      <button class="btn" id="sendPopupChatBtn" style="padding:10px 18px;"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const TESTS_KEY = 'envira_tests';
+      const REPORTS_KEY = 'envira_reports';
+      const ADMIN_KEY = 'envira123';
+
+      function defaultTests() {
+        return [
+          { name: 'CBC', price: 250 },
+          { name: 'Lipid Profile', price: 500 },
+          { name: 'ECG', price: 300 },
+          { name: 'X-Ray Chest', price: 400 },
+          { name: 'Biopsy', price: 1200 }
+        ];
+      }
+
+      function getTests() {
+        let tests = localStorage.getItem(TESTS_KEY);
+        if (!tests) {
+          localStorage.setItem(TESTS_KEY, JSON.stringify(defaultTests()));
+          return defaultTests();
+        }
+        return JSON.parse(tests);
+      }
+      function saveTests(tests) { localStorage.setItem(TESTS_KEY, JSON.stringify(tests)); }
+      function getReports() { return JSON.parse(localStorage.getItem(REPORTS_KEY) || '{}'); }
+      function saveReports(r) { localStorage.setItem(REPORTS_KEY, JSON.stringify(r)); }
+
+      function renderPricing() {
+        const grid = document.getElementById('dynamicPricingGrid');
+        if (!grid) return;
+        grid.innerHTML = getTests().map(t => `<div class="price-card"><span>${t.name}</span><div style="font-weight:700;">₹${t.price}</div></div>`).join('');
+      }
+
+      function renderAdminEditList() {
+        const container = document.getElementById('editTestList');
+        if (!container) return;
+        const tests = getTests();
+        container.innerHTML = tests.map((t, i) => `
+          <div style="display:flex; align-items:center; gap:10px; margin:8px 0; background:#f6fbfd; padding:8px; border-radius:12px;">
+            <span style="flex:1;"><strong>${t.name}</strong></span>
+            <input type="number" value="${t.price}" id="editPrice_${i}" style="width:90px;">
+            <button class="btn" style="padding:6px 14px;" onclick="window.updatePrice(${i})">Update</button>
+          </div>`).join('');
+      }
+
+      window.updatePrice = (i) => {
+        const input = document.getElementById(`editPrice_${i}`);
+        const newPrice = parseInt(input.value);
+        if (isNaN(newPrice) || newPrice<=0) return alert('Invalid price');
+        const tests = getTests();
+        tests[i].price = newPrice;
+        saveTests(tests);
+        renderPricing();
+        renderAdminEditList();
+      };
+
+      document.getElementById('searchReportBtn').addEventListener('click', ()=>{
+        const id = document.getElementById('patientIdInput').value.trim();
+        const name = document.getElementById('patientNameInput').value.trim().toLowerCase();
+        const d = document.getElementById('reportDisplay');
+        const c = document.getElementById('reportContent');
+        if(!id||!name) return alert('Enter ID and Name');
+        const reports = getReports();
+        const rec = reports[id];
+        if(rec && rec.name.toLowerCase()===name){
+          d.style.display='block';
+          c.innerHTML = `<p><strong>${rec.name}</strong></p><p>Report: ${rec.report||'N/A'}</p>
+                         <p>Status: <span class="report-status-badge">${rec.status||'Pending'}</span></p>
+                         <p>Payment: ${rec.payment||'Unpaid'}</p>`;
+        } else {
+          d.style.display='block';
+          c.innerHTML='<p style="color:#b33;">No report found.</p>';
+        }
+      });
+
+      document.getElementById('adminLoginBtn').addEventListener('click', ()=>{
+        if(document.getElementById('adminKeyInput').value===ADMIN_KEY){
+          document.getElementById('adminDashboard').style.display='block';
+          document.getElementById('adminLoginArea').style.display='none';
+          renderAdminEditList();
+        } else alert('Wrong key');
+      });
+
+      document.getElementById('uploadReportAdminBtn').addEventListener('click', ()=>{
+        const id=document.getElementById('adminPatientId').value.trim();
+        const name=document.getElementById('adminPatientName').value.trim();
+        const report=document.getElementById('adminReportData').value.trim();
+        const status=document.getElementById('adminReportStatus').value;
+        const payment=document.getElementById('adminPaymentStatus').value;
+        if(!id||!name) return alert('ID and Name required');
+        const reports=getReports();
+        reports[id]={name, report, status, payment, date: new Date().toLocaleString()};
+        saveReports(reports);
+        alert('Report saved.');
+      });
+
+      document.getElementById('addTestAdminBtn').addEventListener('click', ()=>{
+        const name=document.getElementById('newTestName').value.trim();
+        const price=parseInt(document.getElementById('newTestPrice').value);
+        if(!name || isNaN(price)||price<=0) return alert('Valid data');
+        const tests=getTests();
+        tests.push({name,price});
+        saveTests(tests);
+        renderPricing();
+        renderAdminEditList();
+      });
+
+      // Chatbot floating logic
+      const toggleBtn = document.getElementById('chatToggleBtn');
+      const popup = document.getElementById('chatPopup');
+      const closeBtn = document.getElementById('closeChatBtn');
+      toggleBtn.addEventListener('click', ()=> popup.classList.toggle('active'));
+      closeBtn.addEventListener('click', ()=> popup.classList.remove('active'));
+
+      const popupChatMsgs = document.getElementById('chatMessagesPopup');
+      document.getElementById('sendPopupChatBtn').addEventListener('click', ()=>{
+        const input = document.getElementById('popupChatInput');
+        const msg = input.value.trim();
+        if(!msg) return;
+        const userDiv = document.createElement('div'); userDiv.className='user-msg'; userDiv.innerHTML=`<div class="msg-bubble">${msg}</div>`;
+        popupChatMsgs.appendChild(userDiv);
+        input.value = '';
+        setTimeout(()=>{
+          const botDiv = document.createElement('div'); botDiv.innerHTML=`<div class="msg-bubble">🤖 Thanks for asking! Check our services.</div>`;
+          popupChatMsgs.appendChild(botDiv);
+          popupChatMsgs.scrollTop = popupChatMsgs.scrollHeight;
+        }, 400);
+      });
+
+      renderPricing();
+    })();
+  </script>
+</body>
+</html>
